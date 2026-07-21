@@ -1,0 +1,23 @@
+# Arduino and PlatformIO build output
+build/
+.pio/
+*.o
+*.d
+*.a
+*.elf
+*.hex
+*.bin
+*.eep
+*.map
+*.lst
+*.lss
+*.sym
+*.s19
+*.mega2560.*
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
