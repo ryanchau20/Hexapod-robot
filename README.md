@@ -61,7 +61,7 @@ zero angles, so the numbers are only written in one place.
 
 Arduino IDE:
 
-1. Open `hexapod-controller.ino` inside the `hexapod-controller` folder.
+1. Open `hexapod-controller.ino` at the root of the repository.
 2. Select Tools > Board > Arduino AVR Boards > Arduino Mega or Mega 2560.
 3. Select the port and click Upload.
 
