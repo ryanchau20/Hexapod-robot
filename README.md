@@ -71,11 +71,15 @@ with the Arduino IDE.
 arduino-cli:
 
 ```sh
+git clone https://github.com/ryanchau20/Hexapod-robot.git hexapod-controller
 arduino-cli compile --fqbn arduino:avr:mega hexapod-controller
 arduino-cli upload -p COM5 --fqbn arduino:avr:mega hexapod-controller
 ```
 
-Change `COM5` to your port.
+Change `COM5` to your port. arduino-cli needs the sketch folder to have the
+same name as the sketch file, so clone the repo into a folder called
+`hexapod-controller` as shown above. If you already cloned it as
+`Hexapod-robot`, rename that folder to `hexapod-controller`.
 
 ## First test
 
