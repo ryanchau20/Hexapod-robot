@@ -20,14 +20,23 @@
 #define JOINT_MIN_DEG -75.0f
 #define JOINT_MAX_DEG 75.0f
 
+// ---- Stance ----
+// Joint angles while standing and in the middle of a step, measured from the CAD
+// rest pose. With 0 and 0 a foot is 55 mm out from its femur servo. With these it
+// is 30 mm out, and the body is 5 mm higher, so the servo carries about half.
+#define STANCE_FEMUR_DEG -11.5f
+#define STANCE_KNEE_DEG -15.0f
+
 // ---- Gait ----
 #define GAIT_DUTY 0.5f           // share of one cycle a foot stays on the ground
+#define WAVE_DUTY 0.8333333f     // the same for the wave gait: one foot in the air at a time
+#define WAVE_SLOWER 3.0f         // the wave gait takes this many times longer for a cycle
 #define GAIT_PERIOD_MS 800.0f    // one full step cycle at start
 #define GAIT_PERIOD_MIN_MS 400.0f
 #define GAIT_PERIOD_MAX_MS 1600.0f
-#define GAIT_STRIDE_MM 50.0f     // how far the body moves in one cycle
+#define GAIT_STRIDE_MM 50.0f     // how far a foot moves on the ground in one step
 #define GAIT_LIFT_MM 30.0f       // how high a foot lifts in swing
-#define GAIT_TURN_DEG 12.0f      // how far the body turns in one cycle
+#define GAIT_TURN_DEG 12.0f      // how far the body turns in one step
 #define GAIT_RAMP_MS 300.0f      // time to fade motion in, and back out
 
 // ---- Control loop ----

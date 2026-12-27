@@ -88,12 +88,17 @@ same name as the sketch file, so clone the repo into a folder called
 3. Open the Serial Monitor at 115200 baud. Set the line ending to "No line ending".
 4. Send `h`. The help text should appear. At boot, the log shows `ok` or `NOT FOUND` for each PCA9685 board.
 5. Send `w`. The legs should start the tripod walk: legs 0, 2 and 4 lift and swing first, then legs 1, 3 and 5 turn.
-6. Send `space` or `x` to stop. The legs return to the rest pose.
+6. Send `space` or `x` to stop. The legs return to the stance.
 
-At the rest pose, every coxa points along its leg azimuth, every femur sits
-23.3 degrees above level, and every tibia hangs straight down. All six feet
-touch the ground at this pose. The code sends the rest pose on power-up, so
-mount the horns with the legs in this pose.
+At the CAD rest pose, every coxa points along its leg azimuth, every femur sits
+23.3 degrees above level, and every tibia hangs straight down. All joint angles
+count from there. Send `m` to hold this pose, and mount the horns with the legs
+in it.
+
+The robot stands and walks around a stance with the feet closer to the body: 30
+mm from the femur servo instead of 55, and 5 mm lower. That is almost half the
+load for the femur servos. `STANCE_FEMUR_DEG` and `STANCE_KNEE_DEG` in
+`config.h` set it. The code goes to the stance on power-up.
 
 ### Calibration
 
@@ -121,13 +126,16 @@ press stop. You can mix commands, for example forward plus turn left.
 | `space` or `x` | Stop all motion |
 | `+` or `=` | Faster: cycle time -15% |
 | `-` (or `_`) | Slower: cycle time +15% |
-| `r` | Stop and return all legs to rest |
+| `r` | Stop and return all legs to the stance |
+| `g` | Switch between tripod gait (three feet down) and wave gait (five feet down, slower), while standing |
+| `m` | Hold the CAD rest pose for mounting the horns. Any other key ends it |
 | `h` or `?` | Show the help and the current command |
 | `p` | Show the current command |
 
-Speed is stride divided by cycle time. With the defaults (50 mm stride, 800 ms
-cycle) the body moves at 62.5 mm/s. The cycle time stays between 400 and
-1600 ms.
+In the tripod gait the body moves one stride in half a cycle, while one tripod
+is down. With the defaults (50 mm stride, 800 ms cycle) that is 125 mm/s. The
+cycle time stays between 400 and 1600 ms. The wave gait takes three times as
+long for a cycle and moves at 25 mm/s.
 
 ## Tuning
 
@@ -136,9 +144,10 @@ Edit `config.h`, then upload again.
 | Setting | Default | Meaning |
 | --- | ---: | --- |
 | `GAIT_PERIOD_MS` | 800 | One full stride cycle, in ms |
-| `GAIT_STRIDE_MM` | 50 | Body travel in one cycle at full command |
+| `GAIT_STRIDE_MM` | 50 | Body travel while one foot is on the ground, at full command |
 | `GAIT_LIFT_MM` | 30 | Foot lift during swing |
-| `GAIT_TURN_DEG` | 12 | Body turn in one cycle at turn = 1 |
+| `GAIT_TURN_DEG` | 12 | Body turn while one foot is on the ground, at turn = 1 |
+| `STANCE_FEMUR_DEG`, `STANCE_KNEE_DEG` | -11.5, -15 | Stance, measured from the CAD rest pose |
 | `GAIT_RAMP_MS` | 300 | Time to ramp into and out of motion |
 | `JOINT_MIN_DEG`, `JOINT_MAX_DEG` | -75, 75 | Software joint stops from rest |
 | `SERVO_MIN_US`, `SERVO_MAX_US` | 500, 2500 | Pulse width at the servo limits |
@@ -150,11 +159,12 @@ or `sweep` in `gait.cpp`, or swap the key letters in `hexapod-controller.ino`.
 ## How it works
 
 - **Tripod gait**: legs 0, 2, 4 are one tripod and legs 1, 3, 5 are the other. One tripod stands on the ground while the other swings. The two groups are half a cycle apart.
+- **Wave gait**: one foot after the other, rear to front, right side and then left. Five feet carry the robot.
 - **Foot path**: in stance the foot moves from front to back relative to the body, which pushes the body forward. In swing the foot lifts on a half-sine curve and returns to the front.
 - **Turn and strafe**: the same cycle adds a sideways stride and a body rotation about the centre. A planted foot rotates the other way in the body frame.
 - **Inverse kinematics**: each foot target goes to `legIK()`, which solves the coxa yaw, femur pitch and knee angle for that leg. The solver takes the 6.408 mm foot offset into account.
 - **Output**: the control loop runs at 50 Hz. Each pass updates the gait, converts angles to servo pulse widths and writes 18 channels over I2C at 400 kHz.
-- **Ramp**: motion scales up over 300 ms when a command starts and down when it stops, so the feet always glide back to the rest pose.
+- **Ramp**: motion scales up over 300 ms when a command starts and down when it stops, so the feet always glide back to the stance.
 
 ## Kinematics data
 
@@ -202,7 +212,7 @@ printed frame before you raise them.
 
 - Test with the robot lifted first. A wrong servo direction can drive a leg into the frame.
 - Use a separate 5 to 6 V supply for the servos with at least 5 A. A weak supply makes the Mega reset when the legs move.
-- SG90 servos stall easily. Keep the stride and lift small if the legs struggle.
+- SG90 servos stall easily. If the body sinks while walking, switch to the wave gait with `g`.
 - The robot has no leg sensors and no fall detection. It keeps its own step count and will keep walking if it tips.
 
 ## Files
