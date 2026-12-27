@@ -1,4 +1,4 @@
-// Tripod gait: turns the walk command into six foot targets and leg angles.
+// Tripod and wave gait: turn the walk command into six foot targets and leg angles.
 #pragma once
 #include "kinematics.h"
 
@@ -12,10 +12,11 @@ struct WalkCommand {
 struct GaitState {
   float phase;            // 0..1 through one stride cycle
   float amp;              // 0..1 motion ramp; 0 = standing at rest
+  bool wave;              // false: tripod, three feet down. true: wave, five feet down
   LegAngles last[6];      // last good angles per leg
 };
 
-// Stop the gait and put all legs at the rest pose.
+// Stop the gait and put all legs at the stance (STANCE_ values in config.h).
 void gaitReset(GaitState &st);
 
 // Advance the gait by dtSeconds, then fill out[] with the six leg angles.

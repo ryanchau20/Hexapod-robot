@@ -23,7 +23,6 @@
 #define FEMUR_LEN_MM (5.9351f * MM_PER_MODEL_UNIT)      // femur pivot to knee
 #define TIBIA_LEN_MM (6.5177f * MM_PER_MODEL_UNIT)      // knee to foot, in the leg plane
 #define FOOT_OFFSET_Z_MM (0.6408f * MM_PER_MODEL_UNIT)  // foot sits a little to the side of the leg plane
-#define GROUND_Y_MM (-1.9374f * MM_PER_MODEL_UNIT)      // foot height at rest
 #define FEMUR_REST_DEG 23.3254f                         // femur points up this much at rest
 #define KNEE_REST_DEG -112.8111f                        // knee angle at rest (tibia minus femur)
 
